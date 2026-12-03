@@ -11,6 +11,7 @@
 #include <QSettings>
 #include <QFont>
 #include <QException>
+#include <QFileDialog>
 //#include <QTextCodec>
 
 class QDir;
@@ -172,6 +173,21 @@ QString CachePath(CacheType type);
 
 QString IconPath(const QString& id);
 QString IconPath();
+
+// Makes a value taken from an export file (file id, user id, ...) safe to use as a single
+// file name inside the cache, so it can never point outside the cache folder.
+QString SafeCacheFileName(const QString& name);
+
+// Options for QFileDialog. On macOS, Qt's own dialog is used instead of the native one,
+// because the native panel does not appear reliably for this app there.
+inline QFileDialog::Options FileDialogOptions(QFileDialog::Options base = QFileDialog::Options())
+{
+#ifdef __APPLE__
+	return base | QFileDialog::DontUseNativeDialog;
+#else
+	return base;
+#endif
+}
 
 inline bool Contains(const QString& src, const QString& phrase, bool case_)
 {

@@ -46,10 +46,12 @@ SlackLogViewer::SlackLogViewer(QWidget* parent)
 							"QMenu::item:selected { background-color: palette(Highlight); }");
 		QMenu* open = new QMenu("Open");
 		QAction* open_folder = new QAction("folder");
-		connect(open_folder, &QAction::triggered, this, &SlackLogViewer::OpenLogFileFolder);
+		// Queued so the file dialog opens after the popup menu has closed.
+		// On macOS, opening a modal dialog from inside a menu's triggered handler can fail silently.
+		connect(open_folder, &QAction::triggered, this, &SlackLogViewer::OpenLogFileFolder, Qt::QueuedConnection);
 		open->addAction(open_folder);
 		QAction* open_zip = new QAction("zip file");
-		connect(open_zip, &QAction::triggered, this, &SlackLogViewer::OpenLogFileZip);
+		connect(open_zip, &QAction::triggered, this, &SlackLogViewer::OpenLogFileZip, Qt::QueuedConnection);
 		open->addAction(open_zip);
 		menu->addMenu(open);
 		QMenu* recent = new QMenu("Open Recent");
@@ -501,14 +503,14 @@ void SlackLogViewer::UpdateRecentFiles()
 void SlackLogViewer::OpenLogFileFolder()
 {
 	QString path = gSettings->value("History/LastLogFilePath").toString();
-	path = QFileDialog::getExistingDirectory(this, "Open", path);
+	path = QFileDialog::getExistingDirectory(this, "Open", path, FileDialogOptions(QFileDialog::ShowDirsOnly));
 
 	OpenLogFile(path);
 }
 void SlackLogViewer::OpenLogFileZip()
 {
 	QString path = gSettings->value("History/LastLogFilePath").toString();
-	path = QFileDialog::getOpenFileName(this, "Open", path, "Zip files (*.zip)");
+	path = QFileDialog::getOpenFileName(this, "Open", path, "Zip files (*.zip)", nullptr, FileDialogOptions());
 
 	OpenLogFile(path);
 }

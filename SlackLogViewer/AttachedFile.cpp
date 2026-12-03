@@ -5,7 +5,7 @@
 
 QString CachePath(const char* type, const QString& filename)
 {
-	return gCacheDir + gWorkspace + "/" + type + "/" + filename;
+	return gCacheDir + gWorkspace + "/" + type + "/" + SafeCacheFileName(filename);
 }
 QString CachePath(CacheType type, const QString& id)
 {

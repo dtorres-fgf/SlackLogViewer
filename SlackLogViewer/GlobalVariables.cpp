@@ -369,9 +369,20 @@ QString CachePath(CacheType type)
 	return gCacheDir + gWorkspace + "/" + CacheTypeToString(type);
 }
 
+QString SafeCacheFileName(const QString& name)
+{
+	QString s = name;
+	for (QChar& c : s)
+	{
+		if (c == '/' || c == '\\' || c == ':' || c.unicode() < 0x20) c = '_';
+	}
+	if (s.isEmpty() || s == "." || s == "..") s.prepend('_');
+	return s;
+}
+
 QString IconPath(const QString& id)
 {
-	return gCacheDir + gWorkspace + "/Icon/" + id;
+	return gCacheDir + gWorkspace + "/Icon/" + SafeCacheFileName(id);
 }
 QString IconPath()
 {

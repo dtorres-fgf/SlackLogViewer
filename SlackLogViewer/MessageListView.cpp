@@ -31,7 +31,8 @@ void DownloadCacheFile(const AttachedFile* file)
 {
 	QString path = QFileDialog::getSaveFileName(MainWindow::Get(),
 												"download",
-												gSettings->value("History/LastLogFilePath").toString() + "/" + file->GetFileName());
+												gSettings->value("History/LastLogFilePath").toString() + "/" + file->GetFileName(),
+												QString(), nullptr, FileDialogOptions());
 	if (path.isEmpty()) return;
 
 	auto save = [path](const AttachedFile* a)

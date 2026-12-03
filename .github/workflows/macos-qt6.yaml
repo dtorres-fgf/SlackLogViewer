@@ -1,14 +1,14 @@
 name: macos-qt6
 
-on: [ push, pull_request ]
+on: [ push, pull_request, workflow_dispatch ]
 
 jobs:
   build:
-    runs-on: macos-12
+    runs-on: macos-14
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Install Qt
-      uses: jurplel/install-qt-action@v3
+      uses: jurplel/install-qt-action@v4
       with:
         version: '6.5.3'
         target: 'desktop'
@@ -40,6 +40,9 @@ jobs:
         MACOSX_DEPLOYMENT_TARGET=10.15 cmake -S ./ -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=SlackLogViewer_macos_qt6 -DQT_MAJOR_VERSION=6 -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
         cmake --build build --config Release
         cmake --install build
+        # macdeployqt rewrites the bundled libraries, which breaks their signatures.
+        # Re-sign ad hoc so Apple Silicon Macs will launch the app.
+        codesign --force --deep --sign - SlackLogViewer_macos_qt6/SlackLogViewer.app
         tar -c SlackLogViewer_macos_qt6/SlackLogViewer.app | xz -6 > SlackLogViewer_macos_qt6.tar.xz
     - name: Upload
       uses: actions/upload-artifact@v4
